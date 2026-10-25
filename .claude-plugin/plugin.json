@@ -1,0 +1,24 @@
+{
+  "name": "usage-stats",
+  "version": "0.1.0",
+  "description": "Claude Code usage stats in the desktop app: a token heat map, usage history by model, an hour-of-day chart and a Spotify Wrapped style year-in-review card.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Connor Chuang"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/connorchuang32/claude-usage-stats",
+  "repository": "https://github.com/connorchuang32/claude-usage-stats",
+  "keywords": [
+    "claude-code",
+    "usage",
+    "usage-stats",
+    "usage-history",
+    "token-usage",
+    "heatmap",
+    "dashboard",
+    "wrapped",
+    "spotify-wrapped",
+    "analytics"
+  ]
+}
