@@ -1,7 +1,7 @@
 {
   "name": "usage-stats",
-  "version": "0.1.0",
-  "description": "Claude Code usage stats in the desktop app: a token heat map, usage history by model, an hour-of-day chart and a Spotify Wrapped style year-in-review card.",
+  "version": "0.2.0",
+  "description": "See how close you are to your Claude limits, what is using them, and what your Claude Code work would cost at API prices.",
   "types": "./types/index.d.ts",
   "author": {
     "name": "Connor Chuang"
@@ -13,12 +13,12 @@
     "claude-code",
     "usage",
     "usage-stats",
+    "usage-limits",
+    "rate-limits",
     "usage-history",
     "token-usage",
-    "heatmap",
+    "cost",
     "dashboard",
-    "wrapped",
-    "spotify-wrapped",
-    "analytics"
+    "wrapped"
   ]
 }

@@ -1,25 +1,28 @@
 # claude-usage-stats
 
-Your Claude Code usage stats as a heat map in the desktop app, plus a Spotify Wrapped style card you can save and share.
+See how close you are to your Claude limits, when you'll run out at the pace you're going, and which projects are using them up.
 
-![Usage dashboard overview](docs/overview.png)
+![Limits page](docs/limits.png)
 
 The screenshots in this README use made-up sample data, not anyone's real usage.
 
-I used to see a summary of my recent usage every time I opened a new session: a calendar heat map of how many tokens I used each day, with totals for the last 7 days, the last 30 days, and all time. I couldn't find it anymore, and it turns out the screen is still there, it's just tucked behind `/stats` in the terminal version of Claude Code. I wanted it sitting right next to my chat in the desktop app, so I built it as a Claude Code mod. Type `/usage-stats` and a dashboard opens in a side pane.
+I used to see a summary of my recent usage every time I opened a new session in Claude Code, and when I couldn't find it anymore, I built this mod to put it back next to my chat. The first version was a heat map and some fun facts. This one answers the question I actually have in the middle of a long day of work: am I about to hit my limit, and what's using it up?
 
 ## What you get
 
-The dashboard has four tabs, a 7d / 30d / 90d / All switch, and a chip for every model so you can turn one on or off and watch everything redraw.
+Type `/usage-stats` and a small pane opens beside your chat. It shows each of your limits (5-hour, weekly, and any weekly limit for a single model), when each one runs out or resets, the projects using the most of it, and what this session, today and the last 30 days would cost at API prices. The "Open dashboard" button opens the full page in your browser:
 
-- **Overview:** a big heat map of tokens per day (hover a day to see which models you used), plus total tokens, sessions, active days, your current streak and a few fun facts (biggest day, longest session, how many Harry Potters your prompts and replies add up to, your peak hour).
-- **Trends:** daily bars stacked by model, with a dashed 7-day average. All time switches to weekly bars.
-- **Models:** a donut and ranked bars for your usage history by model, a split of cache read, cache write, input and output tokens, and a 24-hour chart of when you work.
-- **Wrapped:** a year-in-review card with your top models, biggest day and peak hour. A button saves it as an SVG to your Downloads folder (or just screenshot it).
+- **Limits:** how much you've used, a chart of how it climbed, and a dotted line for where it's heading. Click a project to see its share of the climb.
+- **Projects** and **Models:** cost or tokens per day, compared with the period before, plus your biggest sessions and where the cost goes (rereading the conversation, saving it, or writing replies).
+- **Sessions:** every session you've had, with search and sorting. Pick one to see its cost by model and copy the command that resumes it.
+- **History:** a calendar of every day. Click a day to see which sessions ran and at what time.
+- **Wrapped:** a card with your totals, top models and streak that you can save as an image. It leaves out project names, and the cost only shows if you turn it on.
 
-![Token trend and model mix](docs/trends-models.png)
+![Projects page](docs/projects.png)
 
-![Year-in-review card](docs/wrapped.png)
+![History page](docs/history.png)
+
+![Wrapped page](docs/wrapped.png)
 
 ## Install
 
@@ -37,29 +40,33 @@ From a shell:
 claude plugin install usage-stats --marketplace connorchuang32/claude-usage-stats
 ```
 
-Then run `/usage-stats` in the desktop app.
+Then run `/usage-stats`.
 
 ## Before you start
 
-- The dashboard reads `~/.claude/stats-cache.json`, the file the terminal `/stats` command keeps up to date. If you've never run `/stats`, open `claude` in a terminal, type `/stats` once, and then come back.
-- The latest days aren't in that file yet, so when you open the dashboard it scans your session files for anything newer. That takes about 5 to 10 seconds and needs `python3` (macOS ships with one). The footer tells you whether you're looking at live numbers or just the cache.
-- I built and tested this on a Mac. It should work anywhere the desktop app runs, but I haven't tried Windows or Linux.
+- It needs `python3`, and nothing else to install.
+- The first time, it reads all of your session files, which can take a few minutes if you have a lot of them (mine took about two). You can open the dashboard while it fills in. After that it only reads what's new.
+- I built and tested this on a Mac. I haven't tried Linux, and I don't expect it to work on Windows.
 
 ## Privacy
 
-Everything stays on your computer. The scan opens your session files to read the model name, token counts and timestamps, and nothing else is kept or sent anywhere. The "Save card" button writes one file, `claude-code-wrapped.svg`, to your Downloads folder.
+Everything stays on your computer. The mod reads your session files and keeps token counts, times, session titles, tool names, folder names and branch names in a small database at `~/.claude/usage-stats`. It doesn't keep your prompts or Claude's replies. The dashboard is a page your own computer serves to itself (at `127.0.0.1`), so other devices can't open it, and it loads nothing from the internet. It shuts itself off after 12 hours without a visit.
+
+To remove everything it saved, run `python3 engine/usage.py stop` from the mod's folder and delete `~/.claude/usage-stats`.
 
 ## About the numbers
 
-The scan counts tokens the same way `/stats` does, so totals match. For the newest days they can still land a few percent off what the terminal shows, since the cache and your session files don't always agree.
+- **Limits** come from Claude Code itself. It only gives the current percentage, so the mod saves each reading, and the chart gets more exact the longer you use it.
+- **What's using it** is an estimate. When a limit goes up, the mod splits the increase across the sessions that were running, by what each one cost. If it goes up while nothing is running, that shows as "Not on this Mac" (Claude on the web or your phone counts toward the same limits).
+- **Cost** is an estimate too: what the same tokens would cost at Anthropic's published API prices, which I last checked on December 23, 2026. If you're on a Claude plan, it isn't what you pay.
+- **Totals won't match `/stats`.** A reply that Claude Code writes over several lines counts once here, and so does a conversation you forked.
 
-## Limits
+## Try it with sample data
 
-- Charts react to hovering, but you can't click inside them. The tabs, range buttons and model chips are the clickable parts.
-- The hour-of-day chart is all time only, because the cache doesn't break hours down by day.
-- There's no dollar estimate. I didn't want to guess at prices.
-- In a terminal session the mod shows a short note instead of charts, since the terminal can't draw them.
-- A mod can't add a button to the app's sidebar, so the slash command is the way in.
+```
+python3 tests/sample.py sample
+USAGE_STATS_LOGS=sample/logs USAGE_STATS_HOME=sample/db python3 engine/usage.py open
+```
 
 ## License
 

@@ -5,7 +5,7 @@
     {
       "name": "usage-stats",
       "source": "./",
-      "description": "Claude Code usage stats in the desktop app: a token heat map, usage history by model, an hour-of-day chart and a Spotify Wrapped style year-in-review card."
+      "description": "See how close you are to your Claude limits, what is using them, and what your Claude Code work would cost at API prices."
     }
   ]
 }

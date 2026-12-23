@@ -1,18 +1,29 @@
-export type RangeKey = '7' | '30' | '90' | 'all'
-export type TabKey = 'overview' | 'trends' | 'models' | 'wrapped'
-export type LiveScan = {
-  days: Record<string, Record<string, number>>
-  sessions: Record<string, number>
-  at: number
+export type Limit = {
+  kind: string
+  ts: number
+  percent: number
+  resets_at: number
+  expired: boolean
+  projected?: number
+  full_at?: number
+  users: [string, number][]
 }
+/** What `usage.py summary` prints. */
+export type Summary = {
+  now: number
+  progress: number
+  limits: Limit[]
+  today: number
+  month: number
+  session: number
+}
+export type Status = 'idle' | 'busy' | 'failed'
 
 declare module 'claude-code' {
   interface PluginState {
     'usage-stats': {
-      tab: TabKey
-      range: RangeKey
-      hidden: string[]
-      live: LiveScan | null
-      status: 'idle' | 'busy' | 'failed'    }
+      summary: Shaped<Summary | null>
+      status: Status
+    }
   }
 }
